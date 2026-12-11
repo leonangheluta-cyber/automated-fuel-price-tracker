@@ -67,9 +67,16 @@ discarded_prices=prices[~date_mask]
 prices_merge=pd.merge(kept_prices, facilities, on="idImpianto", how="left")
 
 # %%
+path_env=Path.home()/"Secret"/".env"
+load_dotenv(dotenv_path=path_env)
+lat_env = os.environ.get("LATITUDINE")
+lon_env = os.environ.get("LONGITUDINE")
+if not lat_env or not lon_env:
+    logging.error("Mancano latitudine o longitudine nel .env")
+    raise RuntimeError("Mancano latitudine o longitudine nel .env")
+lat = float(lat_env)
+lon = float(lon_env)
 km_radius=20
-lat=RIMOSSO
-lon=RIMOSSO
 lat_calculation=km_radius/111
 lon_calculation=km_radius/78
 lat_min=lat-lat_calculation
@@ -98,10 +105,11 @@ price_within_deviation=chosen_fuel[chosen_fuel["deviation"]>=anomaly_threshold]
 price_out_deviation=chosen_fuel[chosen_fuel["deviation"]<anomaly_threshold]
 
 # %%
-path_env=Path.home()/"Secret"/".env"
-load_dotenv(dotenv_path=path_env)
 telegram_bot=os.environ.get("TELEGRAM_BOT")
 chat_id=os.environ.get("CHAT_ID")
+if not telegram_bot or not chat_id:
+    logging.error("Mancano bot telegram o chyat id")
+    raise RuntimeError("Mancano bot telegram o chat id")
 url = f"https://api.telegram.org/bot{telegram_bot}/sendMessage"
 discarde_for_telegram=""
 num=0
